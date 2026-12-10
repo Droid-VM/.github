@@ -9,12 +9,13 @@
 <p align="center">
   <a href="https://github.com/Droid-VM/DroidVM"><img src="https://img.shields.io/github/stars/Droid-VM/DroidVM?style=social&label=Star" alt="GitHub Stars"></a>
   <a href="https://github.com/Droid-VM/DroidVM/releases"><img src="https://img.shields.io/github/v/release/Droid-VM/DroidVM?include_prereleases&label=release&logo=github" alt="Release"></a>
+  <a href="https://github.com/Droid-VM/DroidVM/blob/master/LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="License"></a>
   <a href="https://droid-vm.github.io/"><img src="https://img.shields.io/badge/docs-DroidVM%20%E6%96%87%E6%A1%A3-4D9BE8" alt="Docs"></a>
   <a href="https://github.com/Droid-VM/DroidVM/wiki"><img src="https://img.shields.io/badge/wiki-DroidVM%20Wiki-informational" alt="Wiki"></a>
 </p>
 
 <p align="center">
-    <a href="https://github.com/Droid-VM/DroidVM/discussions"><img src="https://img.shields.io/badge/Github-Discussions-blue?" alt="Discussions"></a>
+  <a href="https://github.com/Droid-VM/DroidVM/discussions"><img src="https://img.shields.io/badge/Github-Discussions-blue?" alt="Discussions"></a>
   <a href="https://t.me/Droid_VM"><img src="https://img.shields.io/badge/Telegram-Join_Community-blackviolet?logo=telegram" alt="Telegram discussion group"></a>
   <a href="https://qun.qq.com/universal-share/share?ac=1&svctype=5&tempid=h5_group_info&busi_data=eyJncm91cENvZGUiOiIxMDk4MzM1NjAxIn0%3D"><img src="https://img.shields.io/badge/QQ-%E4%BA%A4%E6%B5%81%E7%BE%A4-blackviolet?logo=QQ" alt="QQ discussion group"></a>
 </p>
@@ -24,11 +25,11 @@
 </p>
 
 <p align="center">
-  <a href="https://droid-vm.github.io/"><b>项目文档</b></a>
+  <a href="https://droid-vm.github.io/"><b>Docs</b></a>
   ·
-  <a href="https://github.com/Droid-VM/DroidVM/releases"><b>发布</b></a>
+  <a href="https://github.com/Droid-VM/DroidVM/releases"><b>Releases</b></a>
   ·
-  <a href="https://github.com/Droid-VM/DroidVM/discussions"><b>讨论</b></a>
+  <a href="https://github.com/Droid-VM/DroidVM/discussions"><b>Discussions</b></a>
   ·
   <a href="https://github.com/Droid-VM/DroidVM/wiki"><b>Wiki</b></a>
 </p>
@@ -41,29 +42,28 @@
 > on top of a full OS; the phone itself is the VM host.
 
 Start with **[DroidVM](https://github.com/Droid-VM/DroidVM)** — the Android app
-that manages everything.
+that manages everything (stable **v0.0.6**, rolling `dev` pre-releases).
 
 ```text
-┌────────────────────────────────────────────────────────────────┐
-│                          Your Android                          │
-│                                                                │
-│    DroidVM (app / manager)                                     │
-│      ├─ crosvm ──────────────── the VMM  (this org's fork)     │
-│      │     │                                                   │
-│      │     ├─ virtio devices · gfxstream / virglrenderer · …   │
-│      │     └─ EDK2 firmware (edk2-gunyah)  /  direct kernel    │
-│      ├─ host kernel modules  (Gunyah GuestAccept, hugepages…)  │
-│      └─ network: bridge · vswitch · pbridge                    │
-│                    │                                           │
-│   ┌────────────────┼─────────────────────────────────────────┐ │
-│   │   Gunyah / GenieZone / KVM  hardware hypervisor          │ │
-│   └────────────────┴─────────────────────────────────────────┘ │
-│                    │                                           │
-│   ┌────────────────┴─────────────────────────────────────────┐ │
-│   │  Guest — Linux desktop, Windows on ARM, BSD …            │ │
-│   │    guest additions · virtio-gpu (mesa) · turnip          │ │
-│   └──────────────────────────────────────────────────────────┘ │
-└────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                          Your Android                            │
+│                                                                  │
+│  DroidVM app (Java) ── WebUI (Vue) ── droidvmd daemon (C++)      │
+│    ├─ VMM: crosvm (this org's fork)  ·  QEMU                     │
+│    │    ├─ virtio devices · gfxstream / virglrenderer · media    │
+│    │    └─ EDK2 firmware (edk2-gunyah)  /  direct kernel boot    │
+│    ├─ host kernel modules (GuestAccept, hugepages, xhee2kvm…)    │
+│    └─ network: bridge · pbridge · vswitch · DHCP                 │
+│                              │                                   │
+│  ┌───────────────────────────┴────────────────────────────────┐  │
+│  │   Gunyah  /  GenieZone  /  KVM   hardware hypervisor       │  │
+│  └───────────────────────────┬────────────────────────────────┘  │
+│                              │                                   │
+│  ┌───────────────────────────┴────────────────────────────────┐  │
+│  │  Guests: Linux · Windows on ARM · macOS / iPadOS (UniXNU)  │  │
+│  │  guest additions · mesa / turnip · WDDM virtio-gpu driver  │  │
+│  └────────────────────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ## ✨ Highlights
@@ -73,137 +73,156 @@ that manages everything.
 - **Two VMM backends** — [crosvm] and QEMU — with **UEFI boot** for Linux and
   **Windows on ARM**.
 - **GPU acceleration**: VirGL, GfxStream and 2D software rendering; built-in VNC
-  client, native display, and external-screen casting (Presentation API).
-- **Full storage & disk story**: raw / qcow2 / vhdx / vdi / vmdk, snapshots,
-  incremental images, LXC import, `convert` / `resize` / `clone`; share folders
-  with the host via VirtFS (9p / virtiofs).
-- **Network**: virtual bridge with NAT / DHCP / STP / VLAN / IPv4+IPv6 and port
-  forwarding; host-side pbridge shares one upstream MAC across many VMs.
+  client, native display, and external-screen casting (Presentation API) with
+  the phone as a touchpad.
+- **Management everywhere**: native Android UI, a full ANSI/xterm terminal
+  console, and an embedded **WebUI** served by the `droidvmd` daemon.
+- **Storage**: raw / qcow2 / vhdx and more; resize / convert / clone /
+  optimize; disk & CD-ROM download, LXC image import; VirtFS (9p) shared folders.
+- **Network**: virtual bridges with NAT / DHCP / STP / IPv4+IPv6; host-side
+  pbridge shares one upstream MAC (e.g. Wi-Fi) across many VMs.
 - **`.vmpkg` migration** — export a whole VM (disk + boot files + network) to a
   single file and import it on another device.
 
 > Device requirements: **Android 13+**, **root** (Magisk / KernelSU / APatch),
 > ARM64 with firmware+EL2 virtualization enabled — Snapdragon 8 Gen 3 / 8 Elite
-> (Gunyah), Dimensity 9000+ (GenieZone), or a device exposing `/dev/kvm`.
+> (Gunyah), Dimensity 9000+ (GenieZone), or a device exposing `/dev/kvm`
+> (Xiaomi XRING O1 via [O1_Xhee2KVM]).
 
 ## 🗺️ Repository map
 
-> Every component below is a separate repo in this organization. Unless noted,
-> its **`droidvm`** branch is the stable line used by the end-to-end build.
+> Every component below is a separate repo in this organization. The
+> **Branch** column is the repo's default branch. Components wired into the
+> [droidvm-meta-repo] build keep their stable line on **`droidvm`**; the app
+> [DroidVM] is the only exception and uses **`master`**.
 
-### App · 文档 · 构建
+### App · daemon · build
 
-| Repo | 是什么 |
-| --- | --- |
-| [DroidVM](https://github.com/Droid-VM/DroidVM) | 主 Android 应用（虚拟机管理器；默认分支 `master`），入口仓库 |
-| [DroidVM-Prebuilt-Root](https://github.com/Droid-VM/DroidVM-Prebuilt-Root) | 原生 prebuilt 产物的构建流水线（daemon、运行时、打包） |
-| [DroidVM-Prebuilts](https://github.com/Droid-VM/DroidVM-Prebuilts) | 发布 DroidVM 应用随附的原生二进制（由 Prebuilt-Root 构建并推送） |
-| [droidvm-meta-repo](https://github.com/Droid-VM/droidvm-meta-repo) | 端到端构建工作区：1_~9_ 脚本把上面所有组件串起来，产出 APK 与各产物 |
-| [Droid-VM.github.io](https://github.com/Droid-VM/Droid-VM.github.io) | 官方文档站（VitePress）→ [droid-vm.github.io](https://droid-vm.github.io/) |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [DroidVM] | `master` | The Android app (VM manager) — **start here**. GPL-3.0 |
+| [DroidVM-Daemon] | `main` | `droidvmd`, the native C++ daemon behind the app (VM runtime, storage, network, USB, agent, web API) |
+| [DroidVM-WebUI] | `main` | Vue 3 + Vite web console, embedded into the APK and served by the daemon |
+| [DroidVM-GuestTools] | `main` | Windows guest tools (clipboard sync, SMTC, power plan, graceful shutdown) — *planning stage* |
+| [DroidVM-Prebuilt-Root] | `droidvm` | Build pipeline for the native prebuilt artifacts (`auto-build.toml` / `auto-build.py`) |
+| [DroidVM-Prebuilts] | `droidvm` | Native binaries shipped with the app, published by Prebuilt-Root |
+| [droidvm-meta-repo] | `droidvm` | End-to-end build workspace: `1_`→`9_` scripts, 3D-accel design docs, guest patches |
+| [Droid-VM.github.io] | `main` | Official docs site (VitePress) → [droid-vm.github.io](https://droid-vm.github.io/) |
 
-### VMM 与固件
+### VMM · firmware · images
 
-| Repo | 是什么 |
-| --- | --- |
-| [crosvm](https://github.com/Droid-VM/crosvm) | AOSP crosvm 的 DroidVM fork —— 主要的虚拟化后端 |
-| [Virtualization](https://github.com/Droid-VM/Virtualization) | AOSP `packages/modules/Virtualization` 的 fork（Android 虚拟化框架 + 微droid） |
-| [edk2-gunyah](https://github.com/Droid-VM/edk2-gunyah) | 面向 Qualcomm Gunyah 的 UEFI 固件：在 Gunyah 上跑受保护虚拟机 |
-| [linux-boot-extractor](https://github.com/Droid-VM/linux-boot-extractor) | 纯用户态从磁盘镜像中提取 `vmlinuz` / `initramfs` / 引导配置（crosvm-on-gunyah 无 UEFI 路径时的直接内核引导） |
-| [win11-arm64-image-builder](https://github.com/Droid-VM/win11-arm64-image-builder) | 一键把 Win11 ARM64 ISO + 自签 gunyah/virtio 驱动做成可直接在 DroidVM 开机的 qcow2 |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [crosvm] | `droidvm` | DroidVM's crosvm (from AOSP) — the main VMM backend |
+| [Virtualization] | `droidvm` | Fork of AOSP Android Virtualization Framework (AVF) |
+| [edk2-gunyah] | `droidvm` | UEFI firmware running inside Qualcomm Gunyah VMs |
+| [linux-boot-extractor] | `master` | Extracts `vmlinuz` / `initramfs` / boot config from disk images for direct kernel boot |
+| [win11-arm64-image-builder] | `master` | Turns a Win11 ARM64 ISO + signed drivers into a qcow2 that boots in DroidVM |
+| [crosvm-minimal-manifest] · [crosvm-test] | — | Minimal soong manifest and build tests for crosvm |
 
-### 图形栈（GPU 加速）
+### Hypervisor & kernel modules
 
-| Repo | 是什么 |
-| --- | --- |
-| [gfxstream](https://github.com/Droid-VM/gfxstream) | 用于 DroidVM 的 gfxstream：Gunyah `GuestAccept` blob 路径 + host-visible arena |
-| [virglrenderer](https://github.com/Droid-VM/virglrenderer) | 用于 DroidVM 的 virglrenderer：KGSL 原生上下文后端（guest 内 turnip over vdrm） |
-| [mesa](https://github.com/Droid-VM/mesa) | guest 侧 Mesa 补丁（配合 virgl / gfxstream / venus 使用） |
-| [mesa-cross](https://github.com/Droid-VM/mesa-cross) | DroidVM guest mesa `.deb` 的交叉构建配方 + GitHub Actions（gfxstream / drm2kgsl / venus） |
-| [turnip](https://github.com/Droid-VM/turnip) | mesa-tu8（gen8 / A8xx KGSL Turnip）fork，携带 DroidVM 本地 kgsl 修复（已归档，由 Banners-Turnip 取代） |
-| [Banners-Turnip](https://github.com/Droid-VM/Banners-Turnip) | 自动化的最新 Mesa Turnip Vulkan 驱动构建，为 AdrenoTools 打包（host 端 KGSL turnip 的构建来源） |
-| [virtio-media](https://github.com/Droid-VM/virtio-media) | AOSP `platform/external/virtio-media` fork（virtio-media 设备 crate + guest 驱动；稳定分支 `droidvm`） |
-| [v4l2r](https://github.com/Droid-VM/v4l2r) | 用于 guest 媒体/摄像头直通探索的 V4L2 Rust 绑定 |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [gh-hugepage-reserve] | `master` | Gunyah Hugepage Reserve kernel module |
+| [gunyah_host_mod] | `droidvm` | Host modules for GuestAccept memory sharing (per GKI version) |
+| [droidvm-guest-additions] | `droidvm` | Guest modules: `gunyah_guest` + patched `virtio_gpu` |
+| [O1_Xhee2KVM] | `main` | `/dev/kvm` on Xiaomi XRING O1: maps KVM ioctls onto XHEE hypercalls so unmodified crosvm runs |
+| [android-crates-io] · [zstd] | — | Android Rust crates and AOSP zstd (libzstd visibility fix) |
 
-### 内核与模块（host / guest）
+### Graphics & media (Linux / Android side)
 
-| Repo | 是什么 |
-| --- | --- |
-| [gh-hugepage-reserve](https://github.com/Droid-VM/gh-hugepage-reserve) | Gunyah Hugepage Reserve 内核模块（向受保护虚拟机让出大页） |
-| [gunyah_host_mod](https://github.com/Droid-VM/gunyah_host_mod) | DroidVM `GuestAccept` 内存共享所需的 host 内核模块（按 GKI KMI 版本组织） |
-| [droidvm-guest-additions](https://github.com/Droid-VM/droidvm-guest-additions) | Guest 内核模块：`gunyah_guest` + 打过补丁的 `virtio_gpu` |
-| [android-crates-io](https://github.com/Droid-VM/android-crates-io) | Android Rust 生态 crate 镜像/fork |
-| [zstd](https://github.com/Droid-VM/zstd) | AOSP `platform/external/zstd` fork（DroidVM 的 libzstd 可见性修复） |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [gfxstream] | `droidvm` | Gunyah GuestAccept blob path + host-visible arena |
+| [virglrenderer] | `droidvm` | KGSL native-context backend (turnip-in-guest over vdrm) |
+| [mesa] · [mesa-cross] | `droidvm` | Guest Mesa patches and cross-build recipe for guest `.deb`s (gfxstream / drm2kgsl / venus) |
+| [Banners-Turnip] | `droidvm` | Automated bleeding-edge Turnip builds for Adreno (host-side KGSL turnip) |
+| [turnip] | `gen8` | mesa-tu8 fork — **archived**, superseded by Banners-Turnip |
+| [virtio-media] · [v4l2r] · [libva-v4l2] | — | virtio-media device/driver, V4L2 Rust bindings, VA-API over V4L2 M2M codecs |
 
-### Windows guest 支持
+### Windows guest
 
-| Repo | 是什么 |
-| --- | --- |
-| [gunyah-guest-drivers-windows](https://github.com/Droid-VM/gunyah-guest-drivers-windows) | 面向 Gunyah 受保护虚拟机的 Windows paravirtualized 驱动（rdmapool、viostor/NetKVM 等的 restricted-DMA-pool 适配） |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [gunyah-guest-drivers-windows] | `master` | virtio-win fork with restricted-DMA-pool (rdmapool) support for Gunyah |
+| [virtio-drivers-windows-rs] | `wingpu` | VirtIO-GPU WDDM 2.0 kernel-mode driver (Rust) |
+| [virtio-d3d11] · [virtio-d3d12] | `wingpu` | D3D11 / D3D12 user-mode drivers (D3D12 via vkd3d-proton over turnip/vdrm) |
+| [dxvk] · [dxbc-spirv] · [vkd3d-proton] | — | Translation layers and shader compiler used by the Windows GPU stack |
 
-### 网络
+### Apple guests (macOS / iPadOS, based on [UniXNU](https://github.com/UniXNU/UniXNU))
 
-| Repo | 是什么 |
-| --- | --- |
-| [pseudo-bridge-rs](https://github.com/Droid-VM/pseudo-bridge-rs) | `pbridge`：把单一上游 MAC（如 Wi-Fi STA）在 L2 共享给多个 VM/guest（仿 macOS pseudo-bridge / MAC-NAT） |
-| [gvisor-vswitch](https://github.com/Droid-VM/gvisor-vswitch) | 基于 gVisor 的虚拟交换机 |
-| [bridgedhcp](https://github.com/Droid-VM/bridgedhcp) | 桥接网络的 DHCP 服务 |
-| [netbox](https://github.com/Droid-VM/netbox) | Rust netlink 网络配置工具（创建 tap / bridge / 路由规则，替代 iproute2 子集） |
-| [libvncserver](https://github.com/Droid-VM/libvncserver) | 面向 Android（crosvm）的 VNC server |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [macOS-DroidVM] | `main` | macOS 27 guest on DroidVM (crosvm on Gunyah): kernel, native kexts, Metal plugin, boot tooling |
+| [UniXNU-droidvm] | `wip/hackintosh` | UniXNU device repo for DroidVM: iPadOS 17 on XNU in crosvm on Gunyah |
+| [UniXNU] · [DarwinBoot] · [ArmCpu] | `main` | Forks of UniXNU core, its UEFI bootloader and ARM64 CPU/GIC/timer driver |
+| [NativeAdreno] · [NativeMetal] · [NativeMobileDisplay] | `main` | Adreno 740 XNU GPU driver, Metal → Vulkan frontend, display scanout |
+| [applebox] · [ownervisor] | `main` | Apple OSS CLI tools as one multicall binary; owner debug service manager |
 
-### 其它组件 / 测试
+### Network
 
-| Repo | 是什么 |
-| --- | --- |
-| [crosvm-minimal-manifest](https://github.com/Droid-VM/crosvm-minimal-manifest) | crosvm 最小 manifest（soong 构建用） |
-| [crosvm-test](https://github.com/Droid-VM/crosvm-test) | crosvm 构建测试 |
+| Repo | Branch | What it is |
+| --- | --- | --- |
+| [pseudo-bridge-rs] | `master` | `pbridge`: share one upstream MAC at L2 across many VMs (MAC-NAT) |
+| [gvisor-vswitch] · [bridgedhcp] | `master` | gVisor-based virtual switch; DHCP for bridged networks |
+| [netbox] | `master` | Rust netlink tool for tap / bridge / routes |
+| [libvncserver] | `droidvm` | VNC server for Android (crosvm) |
+
+### Testing
+
+[AIO-Graphics-Test] (all-in-one Windows graphics diagnostic: DXVK / VKD3D / Turnip / Zink) ·
+[gfxbench] (GFXBench 5 source) · Adreno740-1 / Adreno740-2 (driver experiments)
 
 ## 🔗 Quick links
 
-| 链接 | 地址 |
+| Link | URL |
 | --- | --- |
-| 📖 使用文档 | <https://droid-vm.github.io/> |
-| 🚀 主仓库 / Releases | <https://github.com/Droid-VM/DroidVM> |
+| 📖 Docs | <https://droid-vm.github.io/> |
+| 🚀 App / Releases | <https://github.com/Droid-VM/DroidVM/releases> |
 | 🏷️ Wiki | <https://github.com/Droid-VM/DroidVM/wiki> |
 | 💬 Discussions | <https://github.com/Droid-VM/DroidVM/discussions> |
-| 🌍 主站（DroidVM 网站） | <https://droidvm.org/>（Droid-VM.github.io 的 301 指向） |
+| ✈️ Telegram | <https://t.me/Droid_VM> |
+| 🐧 QQ group | [Join](https://qun.qq.com/universal-share/share?ac=1&svctype=5&tempid=h5_group_info&busi_data=eyJncm91cENvZGUiOiIxMDk4MzM1NjAxIn0%3D) |
 
-## 🛠️ 端到端构建（快速版）
-
-最省心的方式是用 **droidvm-meta-repo** 的流水线（`1_`→`9_` 各阶段脚本把本组织所有组件串起来）。想单独构建，对每个组件：
+## 🛠️ Build
 
 ```bash
-git clone -b droidvm https://github.com/Droid-VM/droidvm-meta-repo.git   # 各组件走 droidvm 稳定分支
-# 应用本体（唯一例外，稳定分支叫 master）：
-git clone -b master https://github.com/Droid-VM/DroidVM.git
+# The app (needs Android SDK 37 + Build-Tools 34.0.0, NDK, JDK 17+, Node.js 24, Python 3.9+)
+git clone https://github.com/Droid-VM/DroidVM.git
+cd DroidVM && git submodule update --init --recursive && ./gradlew assembleRelease
+
+# The whole native stack → meta repo, run 1_.sh … 9_.sh in order
+git clone -b droidvm https://github.com/Droid-VM/droidvm-meta-repo.git
 ```
 
-详细的构建与部署步骤见各仓库 README 与 [droidvm-meta-repo 的流程说明](https://github.com/Droid-VM/droidvm-meta-repo)。
+## 🧱 Tech stack
 
-## 🧱 技术栈一览
+- **App**: Java, Gradle, Android 13+ (API 33+), Termux terminal libraries
+- **Daemon / WebUI**: C++ (CMake, libwebsockets) · Vue 3 + TypeScript + Vite
+- **VMM / firmware**: Rust (crosvm, AVF), C (QEMU, EDK2)
+- **Graphics**: C / C++ (gfxstream, virglrenderer, Mesa, Turnip), Rust + C (Windows WDDM drivers)
+- **Kernel**: C (Gunyah host/guest modules, xhee2kvm), virtio-win toolchain
+- **Network**: Rust (pbridge, netbox), Go (vswitch, DHCP)
+- **CI**: GitHub Actions, Python, Shell, PowerShell
 
-- **App**：Java / Kotlin，Gradle，Android 13+（API 33+），守护进程模型，Termux 终端库
-- **VMM**：Rust（crosvm）、C（QEMU 路径）、C（EDK2 固件）
-- **图形**：C / C++（gfxstream、virglrenderer、Mesa、Turnip）
-- **内核**：C（Gunyah host/guest 模块）、Windows driver 工具链（rdmapool / virtio-win）
-- **网络**：Rust（pbridge）、Go（vswitch / DHCP）
-- **CI / 流水线**：GitHub Actions、Python（prebuilt 自动化）、Shell、PowerShell、.NET（Windows 镜像路线）
+## 🗺️ Roadmap
 
-## 🙏 致谢
+Active work: **3D acceleration** (gfxstream arena + virglrenderer KGSL backend +
+guest mesa/turnip), **Windows GPU drivers** (WDDM virtio-gpu, D3D11/D3D12 UMDs),
+**Apple guests** (macOS / iPadOS via UniXNU), the **Gunyah protected-VM memory
+model** (GuestAccept / hugepage / rdmapool), more hypervisor targets (XRING O1),
+and the new **daemon + WebUI** architecture.
 
-DroidVM 站在上游社区的肩膀上：ChromiumOS 的 [crosvm]、[virtio-media]、
-Google 的 [gfxstream]、Freedesktop 的 [Mesa]（含 [turnip]）与
-[virglrenderer]、TianoCore 的 EDK2、Red Hat 的 virtio-win —— 以及
-Qualcomm Gunyah / MediaTek GenieZone 的硬件虚拟化能力。各 fork 均保留上游
-许可证与归属。
+## 🙏 Acknowledgements
 
----
-
-## Roadmap（路线图摘要）
-
-活跃工作包括：**3D 加速通路**（gfxstream + virglrenderer KGSL 后端 + guest
-mesa/turnip）、**Gunyah 受保护虚拟机**内存模型（GuestAccept / hugepage / rdmapool）、
-**Windows on ARM** 支持与 **网络栈**（pbridge / vswitch）。最新进展见各仓库
-commit、Discussions 与 [DroidVM wiki](https://github.com/Droid-VM/DroidVM/wiki)。
+DroidVM stands on upstream work: ChromiumOS / AOSP [crosvm] and [virtio-media],
+Google's [gfxstream], Freedesktop's [mesa] (incl. Turnip) and [virglrenderer],
+TianoCore EDK2, Red Hat's virtio-win, [DXVK](https://github.com/doitsujin/dxvk) /
+[vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton),
+[UniXNU](https://github.com/UniXNU/UniXNU) — and the hardware virtualization of
+Qualcomm Gunyah / MediaTek GenieZone. Every fork keeps its upstream license and
+attribution.
 
 ---
 
@@ -223,11 +242,13 @@ Droid-VM 这个组织维护着把"在手机上跑虚拟机"这件事打通的一
 - 🖥️ **真正跑在 Hypervisor 上**，而非容器/模拟：设备存在 `/dev/gunyah`、
   `/dev/gzvm` 或 `/dev/kvm` 即可。
 - 🚀 **双后端**：自维护的 [crosvm] fork + QEMU；**UEFI 引导** Linux 与 **Windows on ARM**。
-- 🎮 **GPU 加速**：VirGL / GfxStream / 2D 软渲染；内置 VNC、原生显示、外接屏投屏。
-- 💾 **磁盘管理**：raw / qcow2 / vhdx / vdi / vmdk、快照、增量、LXC 导入、
-  convert / resize / clone，以及 VirtFS（9p / virtiofs）共享目录。
-- 🌐 **网络**：虚拟桥接（NAT / DHCP / STP / VLAN / IPv4+IPv6 / 端口转发），
-  host 侧 pbridge 可让多个 VM 共享一个上游 MAC（如手机 Wi-Fi）。
+- 🎮 **GPU 加速**：VirGL / GfxStream / 2D 软渲染；内置 VNC、原生显示、外接屏投屏（手机当触控板）。
+- 🧭 **多种管理方式**：原生 Android 界面、完整 ANSI/xterm 终端控制台，以及由
+  `droidvmd` 守护进程提供的内嵌 **WebUI**。
+- 💾 **磁盘管理**：raw / qcow2 / vhdx 等格式；resize / convert / clone / optimize；
+  磁盘与光盘下载、LXC 镜像导入；VirtFS（9p）共享目录。
+- 🌐 **网络**：虚拟桥接（NAT / DHCP / STP / IPv4+IPv6），host 侧 pbridge
+  可让多个 VM 共享一个上游 MAC（如手机 Wi-Fi）。
 - 📦 **虚拟机包**：整个虚拟机（磁盘 + 引导 + 网络配置）导出为单个 `.vmpkg`，
   迁移到别的设备。
 
@@ -235,15 +256,18 @@ Droid-VM 这个组织维护着把"在手机上跑虚拟机"这件事打通的一
 
 | 分类 | 仓库 |
 | --- | --- |
-| **App / 文档 / 构建** | [DroidVM]（主应用）· [DroidVM-Prebuilt-Root]（原生产物构建）· [DroidVM-Prebuilts]（二进制发布）· [droidvm-meta-repo]（1_~9_ 端到端构建）· [Droid-VM.github.io]（VitePress 文档站） |
-| **VMM 与固件** | [crosvm] · [Virtualization]（AOSP 虚拟化框架）· [edk2-gunyah] · [linux-boot-extractor] · [win11-arm64-image-builder] |
-| **图形栈** | [gfxstream] · [virglrenderer] · [mesa] · [mesa-cross] · [turnip]（已归档）· [Banners-Turnip] · [virtio-media] · [v4l2r] |
-| **内核模块** | [gh-hugepage-reserve] · [gunyah_host_mod] · [droidvm-guest-additions] · [android-crates-io] · [zstd] |
-| **Windows 支持** | [gunyah-guest-drivers-windows]（rdmapool / virtio-win 的 restricted-DMA-pool 适配） |
+| **App / 守护进程 / 构建** | [DroidVM]（主应用）· [DroidVM-Daemon]（`droidvmd`，C++）· [DroidVM-WebUI]（Vue 网页控制台）· [DroidVM-GuestTools]（Windows 客户机工具，规划中）· [DroidVM-Prebuilt-Root] · [DroidVM-Prebuilts] · [droidvm-meta-repo]（`1_`~`9_` 端到端构建）· [Droid-VM.github.io]（VitePress 文档站） |
+| **VMM / 固件 / 镜像** | [crosvm] · [Virtualization]（AOSP AVF）· [edk2-gunyah] · [linux-boot-extractor] · [win11-arm64-image-builder] · [crosvm-minimal-manifest] · [crosvm-test] |
+| **Hypervisor 与内核模块** | [gh-hugepage-reserve] · [gunyah_host_mod] · [droidvm-guest-additions] · [O1_Xhee2KVM]（小米玄戒 O1 的 `/dev/kvm`）· [android-crates-io] · [zstd] |
+| **图形与媒体** | [gfxstream] · [virglrenderer] · [mesa] · [mesa-cross] · [Banners-Turnip] · [turnip]（已归档）· [virtio-media] · [v4l2r] · [libva-v4l2] |
+| **Windows 客户机** | [gunyah-guest-drivers-windows]（rdmapool 适配）· [virtio-drivers-windows-rs]（WDDM 内核驱动）· [virtio-d3d11] · [virtio-d3d12] · [dxvk] · [dxbc-spirv] · [vkd3d-proton] |
+| **Apple 客户机（UniXNU）** | [macOS-DroidVM]（macOS 27）· [UniXNU-droidvm]（iPadOS 17）· [UniXNU] · [DarwinBoot] · [ArmCpu] · [NativeAdreno] · [NativeMetal] · [NativeMobileDisplay] · [applebox] · [ownervisor] |
 | **网络** | [pseudo-bridge-rs]（pbridge）· [gvisor-vswitch] · [bridgedhcp] · [netbox] · [libvncserver] |
+| **测试** | [AIO-Graphics-Test] · [gfxbench] |
 
-**分支约定**：除应用本体 [DroidVM] 的稳定分支是 `master`（唯一例外）外，
-本组织所有仓库的稳定分支统一为 **`droidvm`**。
+**分支约定**：接入 [droidvm-meta-repo] 构建流程的组件，稳定分支统一为 **`droidvm`**；
+应用本体 [DroidVM] 是唯一例外，使用 `master`。Windows GPU 驱动栈在 `wingpu` 分支开发，
+Apple 客户机相关仓库使用 `main` / `wip/hackintosh`，上游 fork 保留其原有分支。
 
 ### 支持平台与环境
 
@@ -252,41 +276,47 @@ Droid-VM 这个组织维护着把"在手机上跑虚拟机"这件事打通的一
 - **设备**：ARM64 且固件/内核已开启硬件虚拟化——
   - 高通：骁龙 8 Gen 3（SM8650）及以上，推荐 8 Elite（SM8750），开启 Gunyah
   - 联发科：天玑 9000 及以上，开启 GenieZone
+  - 小米玄戒 O1：加载 [O1_Xhee2KVM] 模块后提供 `/dev/kvm`
   - 其它：以 EL2 引导且内核开启 Linux KVM
 
-### 组织动态（截至 2026-09-07）
+### 组织动态（截至 2026-12-10）
 
-- **应用本体已到 660+ ⭐**，release 通道活跃（`dev` tag 持续更新）。
-- 组织正全力推进 **3D 加速**（`droidvm-meta-repo`、gfxstream `GuestAccept`
-  blob + host-visible arena、virglrenderer KGSL 原生上下文后端、guest mesa .deb
-  交叉构建、Banners-Turnip 提供 host 端最新 turnip）。
-- **Windows on ARM 镜像**构建器 + **Gunyah Windows 驱动**已就绪，
-  可直接产出能在 DroidVM 开机的 Win11 qcow2。
-- 欢迎在 [Discussions] 交流、按各仓库 README 参与构建与贡献。
+- **应用本体已超过 1.1k ⭐**；稳定版 **v0.0.6**，`dev` 预发布通道持续更新（`0.0.6.r568`）。
+- 应用架构演进为 **App + `droidvmd` 守护进程 + 内嵌 WebUI**，后两者已拆分为独立仓库。
+- **3D 加速**持续推进：gfxstream `GuestAccept` blob + host-visible arena、
+  virglrenderer KGSL 原生上下文后端、guest mesa `.deb` 交叉构建、Banners-Turnip。
+- **Windows GPU 驱动栈**（`wingpu`）：Rust WDDM 内核驱动 + D3D11 / D3D12 用户态驱动。
+- **Apple 客户机**：基于 UniXNU，在 crosvm-on-Gunyah 上运行 macOS 27 与 iPadOS 17。
+- **新硬件**：通过 xhee2kvm 让 DroidVM 的 crosvm 在小米玄戒 O1 上运行。
 
 ### 参与方式
 
 ```bash
-# 先跑通应用本体
-git clone -b master https://github.com/Droid-VM/DroidVM.git
+# 先跑通应用本体（需 Android SDK 37 + Build-Tools 34.0.0、NDK、JDK 17+、Node.js 24、Python 3.9+）
+git clone https://github.com/Droid-VM/DroidVM.git
 cd DroidVM && git submodule update --init --recursive && ./gradlew assembleRelease
 
-# 想编译整套原生栈 → 用 meta repo
-git clone https://github.com/Droid-VM/droidvm-meta-repo.git && cd droidvm-meta-repo
-# 按 1_~9_ 脚本阶段执行（README 有依赖图）
+# 想编译整套原生栈 → 用 meta repo，按顺序执行 1_.sh … 9_.sh
+git clone -b droidvm https://github.com/Droid-VM/droidvm-meta-repo.git
 ```
 
 需要更多细节？请看：
 [主仓库 DroidVM](https://github.com/Droid-VM/DroidVM) ·
 [使用文档](https://droid-vm.github.io/) ·
 [Wiki](https://github.com/Droid-VM/DroidVM/wiki) ·
-[Releases](https://github.com/Droid-VM/DroidVM/releases)
+[Releases](https://github.com/Droid-VM/DroidVM/releases) ·
+[Discussions] ·
+[Telegram 群](https://t.me/Droid_VM) ·
+[QQ 交流群](https://qun.qq.com/universal-share/share?ac=1&svctype=5&tempid=h5_group_info&busi_data=eyJncm91cENvZGUiOiIxMDk4MzM1NjAxIn0%3D)
 
 ---
 
-*Droid-VM 组织简介 · 数据与仓库清单基于 GitHub 实际状态（2026-09-07）整理*
+*Droid-VM 组织简介 · 数据与仓库清单基于 GitHub 实际状态（2026-12-10）整理*
 
 [DroidVM]: https://github.com/Droid-VM/DroidVM
+[DroidVM-Daemon]: https://github.com/Droid-VM/DroidVM-Daemon
+[DroidVM-WebUI]: https://github.com/Droid-VM/DroidVM-WebUI
+[DroidVM-GuestTools]: https://github.com/Droid-VM/DroidVM-GuestTools
 [DroidVM-Prebuilt-Root]: https://github.com/Droid-VM/DroidVM-Prebuilt-Root
 [DroidVM-Prebuilts]: https://github.com/Droid-VM/DroidVM-Prebuilts
 [droidvm-meta-repo]: https://github.com/Droid-VM/droidvm-meta-repo
@@ -296,6 +326,14 @@ git clone https://github.com/Droid-VM/droidvm-meta-repo.git && cd droidvm-meta-r
 [edk2-gunyah]: https://github.com/Droid-VM/edk2-gunyah
 [linux-boot-extractor]: https://github.com/Droid-VM/linux-boot-extractor
 [win11-arm64-image-builder]: https://github.com/Droid-VM/win11-arm64-image-builder
+[crosvm-minimal-manifest]: https://github.com/Droid-VM/crosvm-minimal-manifest
+[crosvm-test]: https://github.com/Droid-VM/crosvm-test
+[gh-hugepage-reserve]: https://github.com/Droid-VM/gh-hugepage-reserve
+[gunyah_host_mod]: https://github.com/Droid-VM/gunyah_host_mod
+[droidvm-guest-additions]: https://github.com/Droid-VM/droidvm-guest-additions
+[O1_Xhee2KVM]: https://github.com/Droid-VM/O1_Xhee2KVM
+[android-crates-io]: https://github.com/Droid-VM/android-crates-io
+[zstd]: https://github.com/Droid-VM/zstd
 [gfxstream]: https://github.com/Droid-VM/gfxstream
 [virglrenderer]: https://github.com/Droid-VM/virglrenderer
 [mesa]: https://github.com/Droid-VM/mesa
@@ -304,15 +342,29 @@ git clone https://github.com/Droid-VM/droidvm-meta-repo.git && cd droidvm-meta-r
 [Banners-Turnip]: https://github.com/Droid-VM/Banners-Turnip
 [virtio-media]: https://github.com/Droid-VM/virtio-media
 [v4l2r]: https://github.com/Droid-VM/v4l2r
-[gh-hugepage-reserve]: https://github.com/Droid-VM/gh-hugepage-reserve
-[gunyah_host_mod]: https://github.com/Droid-VM/gunyah_host_mod
-[droidvm-guest-additions]: https://github.com/Droid-VM/droidvm-guest-additions
-[android-crates-io]: https://github.com/Droid-VM/android-crates-io
-[zstd]: https://github.com/Droid-VM/zstd
+[libva-v4l2]: https://github.com/Droid-VM/libva-v4l2
 [gunyah-guest-drivers-windows]: https://github.com/Droid-VM/gunyah-guest-drivers-windows
+[virtio-drivers-windows-rs]: https://github.com/Droid-VM/virtio-drivers-windows-rs
+[virtio-d3d11]: https://github.com/Droid-VM/virtio-d3d11
+[virtio-d3d12]: https://github.com/Droid-VM/virtio-d3d12
+[dxvk]: https://github.com/Droid-VM/dxvk
+[dxbc-spirv]: https://github.com/Droid-VM/dxbc-spirv
+[vkd3d-proton]: https://github.com/Droid-VM/vkd3d-proton
+[macOS-DroidVM]: https://github.com/Droid-VM/macOS-DroidVM
+[UniXNU-droidvm]: https://github.com/Droid-VM/UniXNU-droidvm
+[UniXNU]: https://github.com/Droid-VM/UniXNU
+[DarwinBoot]: https://github.com/Droid-VM/DarwinBoot
+[ArmCpu]: https://github.com/Droid-VM/ArmCpu
+[NativeAdreno]: https://github.com/Droid-VM/NativeAdreno
+[NativeMetal]: https://github.com/Droid-VM/NativeMetal
+[NativeMobileDisplay]: https://github.com/Droid-VM/NativeMobileDisplay
+[applebox]: https://github.com/Droid-VM/applebox
+[ownervisor]: https://github.com/Droid-VM/ownervisor
 [pseudo-bridge-rs]: https://github.com/Droid-VM/pseudo-bridge-rs
 [gvisor-vswitch]: https://github.com/Droid-VM/gvisor-vswitch
 [bridgedhcp]: https://github.com/Droid-VM/bridgedhcp
 [netbox]: https://github.com/Droid-VM/netbox
 [libvncserver]: https://github.com/Droid-VM/libvncserver
+[AIO-Graphics-Test]: https://github.com/Droid-VM/AIO-Graphics-Test
+[gfxbench]: https://github.com/Droid-VM/gfxbench
 [Discussions]: https://github.com/Droid-VM/DroidVM/discussions
