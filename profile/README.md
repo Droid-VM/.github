@@ -91,10 +91,11 @@ that manages everything (stable **v0.0.6**, rolling `dev` pre-releases).
 
 ## 🗺️ Repository map
 
-> Every component below is a separate repo in this organization. The
-> **Branch** column is the repo's default branch. Components wired into the
-> [droidvm-meta-repo] build keep their stable line on **`droidvm`**; the app
-> [DroidVM] is the only exception and uses **`master`**.
+> Every component below is a separate repo in this organization, except the Apple
+> guests, which have [one of their own][Droid-VM-UniXNU]. The **Branch** column is
+> the repo's default branch. Components wired into the [droidvm-meta-repo] build
+> keep their stable line on **`droidvm`**; the app [DroidVM] is the only exception
+> and uses **`master`**.
 
 ### App · daemon · build
 
@@ -152,6 +153,8 @@ that manages everything (stable **v0.0.6**, rolling `dev` pre-releases).
 
 ### Apple guests (macOS / iPadOS, based on [UniXNU](https://github.com/UniXNU/UniXNU))
 
+These live in **[Droid-VM-UniXNU]** since 2026-12-23; links to their old addresses here still work.
+
 | Repo | Branch | What it is |
 | --- | --- | --- |
 | [macOS-DroidVM] | `main` | macOS 27 guest on DroidVM (crosvm on Gunyah): kernel, native kexts, Metal plugin, boot tooling |
@@ -172,7 +175,7 @@ that manages everything (stable **v0.0.6**, rolling `dev` pre-releases).
 ### Testing
 
 [AIO-Graphics-Test] (all-in-one Windows graphics diagnostic: DXVK / VKD3D / Turnip / Zink) ·
-[gfxbench] (GFXBench 5 source) · Adreno740-1 / Adreno740-2 (driver experiments)
+[gfxbench] (GFXBench 5 source, in [Droid-VM-UniXNU])
 
 ## 🔗 Quick links
 
@@ -261,9 +264,9 @@ Droid-VM 这个组织维护着把"在手机上跑虚拟机"这件事打通的一
 | **Hypervisor 与内核模块** | [gh-hugepage-reserve] · [gunyah_host_mod] · [droidvm-guest-additions] · [O1_Xhee2KVM]（小米玄戒 O1 的 `/dev/kvm`）· [android-crates-io] · [zstd] |
 | **图形与媒体** | [gfxstream] · [virglrenderer] · [mesa] · [mesa-cross] · [Banners-Turnip] · [turnip]（已归档）· [virtio-media] · [v4l2r] · [libva-v4l2] |
 | **Windows 客户机** | [gunyah-guest-drivers-windows]（rdmapool 适配）· [virtio-drivers-windows-rs]（WDDM 内核驱动）· [virtio-d3d11] · [virtio-d3d12] · [dxvk] · [dxbc-spirv] · [vkd3d-proton] |
-| **Apple 客户机（UniXNU）** | [macOS-DroidVM]（macOS 27）· [UniXNU-droidvm]（iPadOS 17）· [UniXNU] · [DarwinBoot] · [ArmCpu] · [NativeAdreno] · [NativeMetal] · [NativeMobileDisplay] · [applebox] · [ownervisor] |
+| **Apple 客户机（UniXNU）** | 已移至 **[Droid-VM-UniXNU]** 组织：[macOS-DroidVM]（macOS 27）· [UniXNU-droidvm]（iPadOS 17）· [UniXNU] · [DarwinBoot] · [ArmCpu] · [NativeAdreno] · [NativeMetal] · [NativeMobileDisplay] · [applebox] · [ownervisor] |
 | **网络** | [pseudo-bridge-rs]（pbridge）· [gvisor-vswitch] · [bridgedhcp] · [netbox] · [libvncserver] |
-| **测试** | [AIO-Graphics-Test] · [gfxbench] |
+| **测试** | [AIO-Graphics-Test] · [gfxbench]（在 [Droid-VM-UniXNU]） |
 
 **分支约定**：接入 [droidvm-meta-repo] 构建流程的组件，稳定分支统一为 **`droidvm`**；
 应用本体 [DroidVM] 是唯一例外，使用 `master`。Windows GPU 驱动栈在 `wingpu` 分支开发，
@@ -350,21 +353,22 @@ git clone -b droidvm https://github.com/Droid-VM/droidvm-meta-repo.git
 [dxvk]: https://github.com/Droid-VM/dxvk
 [dxbc-spirv]: https://github.com/Droid-VM/dxbc-spirv
 [vkd3d-proton]: https://github.com/Droid-VM/vkd3d-proton
-[macOS-DroidVM]: https://github.com/Droid-VM/macOS-DroidVM
-[UniXNU-droidvm]: https://github.com/Droid-VM/UniXNU-droidvm
-[UniXNU]: https://github.com/Droid-VM/UniXNU
-[DarwinBoot]: https://github.com/Droid-VM/DarwinBoot
-[ArmCpu]: https://github.com/Droid-VM/ArmCpu
-[NativeAdreno]: https://github.com/Droid-VM/NativeAdreno
-[NativeMetal]: https://github.com/Droid-VM/NativeMetal
-[NativeMobileDisplay]: https://github.com/Droid-VM/NativeMobileDisplay
-[applebox]: https://github.com/Droid-VM/applebox
-[ownervisor]: https://github.com/Droid-VM/ownervisor
+[Droid-VM-UniXNU]: https://github.com/Droid-VM-UniXNU
+[macOS-DroidVM]: https://github.com/Droid-VM-UniXNU/macOS-DroidVM
+[UniXNU-droidvm]: https://github.com/Droid-VM-UniXNU/UniXNU-droidvm
+[UniXNU]: https://github.com/Droid-VM-UniXNU/UniXNU
+[DarwinBoot]: https://github.com/Droid-VM-UniXNU/DarwinBoot
+[ArmCpu]: https://github.com/Droid-VM-UniXNU/ArmCpu
+[NativeAdreno]: https://github.com/Droid-VM-UniXNU/NativeAdreno
+[NativeMetal]: https://github.com/Droid-VM-UniXNU/NativeMetal
+[NativeMobileDisplay]: https://github.com/Droid-VM-UniXNU/NativeMobileDisplay
+[applebox]: https://github.com/Droid-VM-UniXNU/applebox
+[ownervisor]: https://github.com/Droid-VM-UniXNU/ownervisor
 [pseudo-bridge-rs]: https://github.com/Droid-VM/pseudo-bridge-rs
 [gvisor-vswitch]: https://github.com/Droid-VM/gvisor-vswitch
 [bridgedhcp]: https://github.com/Droid-VM/bridgedhcp
 [netbox]: https://github.com/Droid-VM/netbox
 [libvncserver]: https://github.com/Droid-VM/libvncserver
 [AIO-Graphics-Test]: https://github.com/Droid-VM/AIO-Graphics-Test
-[gfxbench]: https://github.com/Droid-VM/gfxbench
+[gfxbench]: https://github.com/Droid-VM-UniXNU/gfxbench
 [Discussions]: https://github.com/Droid-VM/DroidVM/discussions
